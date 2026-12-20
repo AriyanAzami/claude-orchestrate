@@ -8,6 +8,7 @@ You have Claude, and maybe Cursor, Antigravity or Grok with plan limits you neve
 - **The task picks the model.** No fixed table: it reads the live model lists and decides per task. Usage only decides whether a plan can take it.
 - **Your main chat stays free.** If a task is best done by a Claude model, it runs through another account's Claude quota (for example Antigravity's), so your own session limit isn't what runs out.
 - **Parallel and isolated.** Workers run in separate git worktrees. The conductor reads every diff and runs the tests itself before anything is merged.
+- **A bar, then a gate.** Before any work starts it writes down what "done" means. At the end it checks the result against that list, line by line with evidence, and says **PASS** or **REVISE**. A REVISE becomes the next round's instructions, so "every review comment was addressed" can't pass for "this is good".
 - **Idea rounds.** For from-scratch questions it asks several model families for proposals, compares them, and decides.
 - **Honest report.** Tokens, time, API-equivalent cost estimate, decisions made, which plans went dry, as text and as a one-file HTML page you can open in any browser.
 
@@ -54,8 +55,8 @@ grok login              # Grok (optional; shares your Cursor plan)
 
 1. Start Claude Code in a project that is a git repo with no uncommitted work.
 2. Type `/orchestrate` and describe a small task, e.g. "write unit tests for `utils/slug.py` using a cheap model, then have a different model review them".
-3. It prints a usage table, picks models, shows a flow diagram, runs the workers, and shows you the diffs. Nothing is merged into your branch without your OK.
-4. At the end you get the usage report. Try it on something small first.
+3. It writes down the bar (what "done" means), asking you a question or two if that isn't clear. Then it prints a usage table, picks models, shows a flow diagram, runs the workers, and shows you the diffs. Nothing is merged into your branch without your OK.
+4. At the end you get a PASS or REVISE verdict against the bar, then the usage report. Try it on something small first.
 
 ## Setup you may want
 
@@ -95,6 +96,8 @@ Models with no price show as `UNPRICED`. Your copy in `~/.orchestrate/` is never
 | Symptom | Likely cause |
 |---|---|
 | A pool prints `UNKNOWN` | That CLI is missing, signed out, or changed its output. Run `doctor.py`. |
+| A worker says files are missing, or reviews nothing | It was given relative paths (`agy` rejects them) or the files are `.gitignore`d. Briefs list files by absolute path; check yours do. |
+| A worker reviews a PDF or `.docx` confidently | It probably never opened it. The skill marks non-text files and hands workers extracted text instead. |
 | A worker "succeeds" but changed nothing | It tried a shell command and headless mode denied it. Tell it in the brief that it can't run commands. |
 | "You've hit your usage limit" | That model or plan is dry until its reset. The skill records it and routes around it. |
 | Leftover `orch/*` branches or worktrees | A run was stopped early. `git worktree list`, then remove them once you've merged or dropped the work. |
