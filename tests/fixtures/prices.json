@@ -1,0 +1,1 @@
+{"models":{"composer-2.5":{"input":1.0,"output":2.0,"cache_read":0.1,"cache_write":1.0},"gemini-4-neon":{"input":2.0,"output":4.0,"cache_read":0.5,"cache_write":null}}}

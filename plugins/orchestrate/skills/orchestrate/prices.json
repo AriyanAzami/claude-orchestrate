@@ -1,0 +1,12 @@
+{
+  "_readme": "USD per 1,000,000 tokens. Copy this file to ~/.orchestrate/prices.json (it survives skill updates) and fill in the rates from each vendor's pricing page. null = unknown: that model is shown as UNPRICED. Keys match the model id with its effort suffix (-low/-medium/-high/-xhigh/-max) and -fast removed; '*' works as a wildcard. Thinking tokens are billed as output.",
+  "version": 1,
+  "models": {
+    "claude-opus-5-5":   { "input": null, "output": null, "cache_read": null, "cache_write": null },
+    "claude-sonnet-5-5": { "input": null, "output": null, "cache_read": null, "cache_write": null },
+    "gpt-6.3-astra":     { "input": null, "output": null, "cache_read": null, "cache_write": null },
+    "gemini-4-neon":     { "input": null, "output": null, "cache_read": null, "cache_write": null },
+    "grok-4.7":          { "input": null, "output": null, "cache_read": null, "cache_write": null },
+    "composer-2.5":      { "input": null, "output": null, "cache_read": null, "cache_write": null }
+  }
+}

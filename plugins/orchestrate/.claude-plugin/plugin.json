@@ -1,0 +1,7 @@
+﻿{
+  "name": "orchestrate",
+  "description": "Route tasks across your AI subscriptions by remaining usage, run them in parallel, and report usage and API-equivalent cost.",
+  "version": "0.1.0",
+  "author": { "name": "AriyanAzami" },
+  "license": "MIT"
+}

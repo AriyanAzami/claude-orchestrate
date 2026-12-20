@@ -1,0 +1,1 @@
+{"type":"result","subtype":"success","is_error":false,"duration_ms":10000,"result":"demo","usage":{"inputTokens":1000000,"outputTokens":100000,"cacheReadTokens":0,"cacheWriteTokens":0}}

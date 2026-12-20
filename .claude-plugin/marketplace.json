@@ -1,0 +1,12 @@
+﻿{
+  "name": "claude-orchestrate",
+  "description": "Skills that let one Claude chat conduct other AI subscriptions (Cursor, Antigravity, Grok).",
+  "owner": { "name": "AriyanAzami" },
+  "plugins": [
+    {
+      "name": "orchestrate",
+      "source": "./plugins/orchestrate",
+      "description": "Route tasks across your AI subscriptions by remaining usage, run them in parallel, and report usage and API-equivalent cost."
+    }
+  ]
+}
