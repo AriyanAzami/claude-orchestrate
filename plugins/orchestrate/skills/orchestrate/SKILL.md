@@ -30,16 +30,16 @@ This skill folder works on both. Pick by OS (`$OS`/`uname`):
 |---|---|---|
 | Usage of Cursor + Antigravity | `powershell -NoProfile -File "<skill dir>\usage.ps1"` | `bash "<skill dir>/usage.sh"` |
 | Token report | `powershell -NoProfile -File "<skill dir>\report.ps1" -RunDir "<run dir>"` | `python3 "<skill dir>/report.py" "<run dir>"` |
-
-`<skill dir>` is the folder this SKILL.md was loaded from: Claude Code prints it as "Base directory for this skill" when the skill loads. It differs between a manual install (`~/.claude/skills/orchestrate`) and a plugin install, so never hard-code it.
 | Worker commands | "Commands (PowerShell)" | "Commands (bash)" |
 | Needs | PowerShell | bash, python3, git |
+
+`<skill dir>` is the folder this SKILL.md was loaded from: Claude Code prints it as "Base directory for this skill" when the skill loads. It differs between a manual install (`~/.claude/skills/orchestrate`) and a plugin install, so never hard-code it.
 
 The macOS/Linux scripts were ported from the Windows ones and checked here only in Git Bash on Windows; run them once on the Mac and fix anything that differs (CLI install locations, `agy usage` format). `get_usage` (Claude's own usage) exists only in the Claude desktop app; in a plain terminal, ask the user for their Claude usage or skip it and say so. The login for each CLI (`cursor-agent login`, `agy`, `grok login`) must be done once per machine.
 
 ## Step 0: Usage baseline and budget (always first)
 
-1. Run the usage script for this OS and call `get_usage` (see "Platform" below). The script prints every pool as **% remaining**; `get_usage` reports % used, so convert (remaining = 100 - used). Show the user one small table: pool, window, % remaining, resets in. A pool printed as `UNKNOWN` is not spendable without asking the user.
+1. Run the usage script for this OS and call `get_usage` (see "Platform" above). The script prints every pool as **% remaining**; `get_usage` reports % used, so convert (remaining = 100 - used). Show the user one small table: pool, window, % remaining, resets in. A pool printed as `UNKNOWN` is not spendable without asking the user.
 2. Save the numbers in the ledger (below). They are the "before" values for the final report.
 3. Decide the budget:
    - **The task picks the model; usage only decides whether that pool can take it.** Don't send work to a pool just because it has the most room. A pool is a constraint, not a goal.
@@ -59,6 +59,9 @@ Create `orchestration.md` in the scratchpad (or `<project>/.orchestrate/` if the
 ```markdown
 # Orchestration: <project>
 Goal: ...
+Bar (what "good" means, written before wave 1):
+- login works with the existing session store; no new dependency
+- `npm test` and `npm run lint` pass
 Usage before: Claude 5h 16% / wk 73% | Cursor 27% mo | agy Gemini 99% / 95% | agy Claude+GPT 100% / 98%
 
 | # | Task | Owner (app, model) | Mode | Depends on | Status | Result file | Run id / PID | Started |
@@ -73,6 +76,8 @@ Rejected advice: ...
 ```
 
 `Run id` is a label you choose once per worker and never reuse; it names the result file and the worktree. Write the row **before** launching the worker, and fill in the PID after.
+
+**Write the bar before any worker starts.** It is the list of things that must be true for the work to count as done, written so that someone who never saw this chat could check each one. "Clean login feature" is not a bar. "Login works with the existing session store, adds no dependency, and `npm test` passes" is. Ask the user one or two questions if "done" is not clear from the request. Every brief quotes the bar, and the quality gate (below) judges against it. If the user changes the goal mid-run, change the bar first.
 
 Also show the flow diagram (see Visualization).
 
@@ -112,7 +117,7 @@ Same as before (see "Race and split" and "Patterns" below): one worker, a writer
 For "build/continue this project":
 1. Opus reads the goal and the repo just enough to split the work. Do not read everything yourself; make a worker produce a repo summary for you if it is large.
 2. Write the plan into the ledger: tasks, owners, dependencies. Independent tasks form a **wave**; run each wave in parallel.
-3. Run waves: usage check, briefs, parallel workers in their own worktrees, check each result, merge, run tests, next wave.
+3. Run waves: usage check, briefs, parallel workers in their own worktrees, check each result, merge, run tests, next wave. After the last wave, run the quality gate on the whole result.
 4. **Cap parallel workers per pool.** Run at most 3 workers at once on one pool (1 or 2 on the `agy` Claude pool, which drains fast), and queue the rest in the ledger as `waiting`, first in first out. Parallel workers on one pool drain it together, so a wide wave can empty a pool before the next check. Tasks that need a lock (for example, the same file) get a cap of 1.
 5. **State a ceiling before wave 1** and tell the user: stop when any pool in use would drop under 10% remaining, or after a number of waves you name (default 5). Don't stop for confirmation between waves otherwise; stop for the user on a conflict, a failed check, a secret, a safety-block violation, or the ceiling. Workers' work is committed only to `orch/` branches; merging into the user's own branch still needs their OK.
 
@@ -130,7 +135,9 @@ Opus must not just wait. While workers run, Opus does the work that is cheap for
 
 0. **Usage baseline and budget** (above). Check the toolchain the workers need (compilers, test runners) exists.
 1. **Secrets check.** Look for `.env*`, keys, tokens, credentials, database dumps in anything the worker can read. A worker can read its whole workspace, so leaving a file out of the brief does not hide it. If present, run the worker in a copy without them. If the task needs one, ask the user first. Never paste a secret into a brief.
-2. **Brief.** Workers cannot see this chat. Write a brief file in the scratchpad: goal, project path, relevant files, constraints, out of scope, how to verify, what to report back. For reviews, name the exact tool versions CI uses. Cap replies (about 600 to 900 words). End every brief with the safety block. Have workers do the bulk reading; Opus is the expensive part. Headless workers cannot ask questions, so tell each one: if it is blocked or needs a decision, stop and make the first line of its reply `NEEDS INPUT:` followed by the question, instead of guessing. After each run, search the result for that line; if found, answer it and send a follow-up brief.
+2. **Brief.** Workers cannot see this chat. Write a brief file in the scratchpad: goal, the bar (copied from the ledger), project path, relevant files, constraints, out of scope, how to verify, what to report back.
+   - **List every file by absolute path**, never "look in src/" or a relative path. `agy`'s file tool rejects relative paths, and file search that honours `.gitignore` skips ignored files, so a worker told to look in a folder can report the files missing and then review nothing.
+   - **Mark files a worker can't read as text** (PDF, `.docx`, images, spreadsheets) with `[not plain text]`. Handed a PDF, a worker will write a full report about material it never opened. If the task needs what's inside, extract the text yourself into a markdown file next to the brief and list that instead. For reviews, name the exact tool versions CI uses. Cap replies (about 600 to 900 words). End every brief with the safety block. Have workers do the bulk reading; Opus is the expensive part. Headless workers cannot ask questions, so tell each one: if it is blocked or needs a decision, stop and make the first line of its reply `NEEDS INPUT:` followed by the question, instead of guessing. After each run, search the result for that line; if found, answer it and send a follow-up brief.
 3. **Snapshot** before an edit run, so worker changes can be told apart from the user's and a bad run can be undone. In git projects save a hidden ref, which adds no commit and touches no branch or working file:
    ```bash
    sha=$(git stash create); sha=${sha:-$(git rev-parse HEAD)}   # stash create prints nothing when the tree is clean
@@ -140,7 +147,8 @@ Opus must not just wait. While workers run, Opus does the work that is cheap for
    `git stash create` ignores untracked files, so also record `git status --porcelain` in the ledger. With no git, copy the files instead. Delete the ref (`git update-ref -d refs/orch/snap-<run id>`) when the work is merged or rejected.
 4. **Run** (commands below). Use `run_in_background` for anything beyond a quick question, and launch independent workers in the same message so they run in parallel. Save each result as `<run dir>\<app>__<model>__<label>.json` (needed by the report).
 5. **Check.** Read the actual diff, look for new or deleted files the worker did not mention, run the tests yourself. A worker's summary is a claim, not evidence. Treat review findings as leads and verify each. For a worker that was supposed to be **read-only**, confirm it: compare `git status --porcelain` and `git diff refs/orch/snap-<run id>` in every folder it could reach (a "read-only" flag, especially with `agy` or `grok`, is a request, not a guarantee). Any change is a safety-block violation.
-6. **Usage after + report** (below).
+6. **Quality gate** against the bar (below). `REVISE` sends the "must change" list back out as the next round.
+7. **Usage after + report** (below).
 
 ### Safety block
 
@@ -159,8 +167,19 @@ If a worker broke a rule, stop and tell the user what it did before running anyt
 
 **Permissions only go down.** A worker's mode can never exceed what the user has allowed this session. Don't add `--force`, `--yolo`, `--dangerously-skip-permissions` or `--always-approve` to get around a denied action; a worker blocked by a denial reports back (`NEEDS INPUT:`) and Opus does that step itself or asks the user. Record each worker's mode (read-only, accept-edits, edit) in the ledger. Never claim a worker was sandboxed or read-only unless the check above showed it.
 
+### Quality gate
+Run it after the checks in step 5, before telling the user anything is done. It answers one question: does the work meet the bar in the ledger as it stands now? Not "did we improve it" and not "did we address every review finding": work can absorb every finding and still miss the goal.
+
+1. **Read the bar first, then the work.** Reading the diff first makes you judge it on its own terms.
+2. **Take each line of the bar in turn:** met or not met, with the evidence (a quoted line, a test result, a command's output). A line with no evidence is not met.
+3. **Then the honest question:** if the user shipped this today, would it do the job? If not, say what stops it, even when every line is met. The bar is a floor.
+4. **Verdict: `PASS` or `REVISE`, nothing in between.** "Mostly there" is `REVISE`. If you cannot decide, the bar is vague: fix the bar and say so. Every unmet line names its fix. Separate "must change" from "not blocking"; preferences never trigger another round on their own. Don't fail work that meets the bar because you can imagine something better.
+5. Opus may have written part of the work and chose or merged the rest, so it is not a neutral judge. When the work goes out (a release, a PR, anything the user can't take back), also ask a reviewer from a **different family** than the writer to judge it against the bar only, ending with `PASS` or `REVISE`. Where it holds the work to a goal the user doesn't have, say so and move on.
+
+Write the verdict into the ledger. On `REVISE`, the "must change" list is the brief for the next round. On `PASS`, tell the user plainly that it is done, where it is, and what changed.
+
 ### Review loops
-At most 2 review-and-fix rounds. If findings remain after the second, stop and show them to the user.
+At most 2 review-and-fix rounds. If findings remain after the second, stop and show them to the user. Give each round's reviewer the earlier findings and verdicts (file paths), so it does not repeat them, and make round 2 narrow: the "must change" list, not "is this good?" again. A reviewer asked the same open question twice invents problems to justify the round. When you drop a finding, write the reason under `Rejected advice:` so the next round does not relitigate it.
 
 ### When a worker fails mid-task
 Quota, login, crash or timeout: first diff what it already changed (it may have left half-finished edits). Don't rerun blindly (see "Resuming"). Then:
@@ -174,10 +193,10 @@ Quota, login, crash or timeout: first diff what it already changed (it may have 
 ## Final report
 
 1. Run the usage script and `get_usage` again. Show **before and after** per pool, and what is left, with reset times.
-2. Run the report script (see "Platform" below) on the run dir for tokens and wall time per worker. The report also prints an **API-equivalent cost** estimate when a price table exists (`~/.orchestrate/prices.json`, else the template `prices.json` in the skill folder). Models with no price show as `UNPRICED`; never invent a rate, and tell the user which models to add. Say it is what the tokens would cost at API rates, not their subscription bill.
+2. Run the report script (see "Platform" above) on the run dir for tokens and wall time per worker. The report also prints an **API-equivalent cost** estimate when a price table exists (`~/.orchestrate/prices.json`, else the template `prices.json` in the skill folder). Models with no price show as `UNPRICED`; never invent a rate, and tell the user which models to add. Say it is what the tokens would cost at API rates, not their subscription bill.
 3. Show a table: worker, app, model, task, wall time, tokens, pool used.
 4. List what Opus did itself and roughly how much of the Claude pool the run used.
-5. List decisions made: advice adopted, advice rejected, and any routing surprise (a model that was weak or strong at a task). Include pools that went dry (with reset time), handoffs between workers, and any `NEEDS INPUT` questions.
+5. List decisions made: advice adopted, advice rejected, and any routing surprise (a model that was weak or strong at a task). Include pools that went dry (with reset time), handoffs between workers, any `NEEDS INPUT` questions, and each quality-gate verdict with its round.
 6. Show the final flow diagram.
 7. **Report page.** Write `run-info.json` in the run folder (before/after usage for every pool as % **remaining**, `dry` pools, and `decisions`, taken from the ledger), then run `python3 "<skill dir>/dashboard.py" "<run dir>" --info "<run dir>/run-info.json" --out "<run dir>/report.html"` and tell the user where the file is. It is one self-contained HTML page: usage before and after, flow, workers table with cost, decisions. Format of `run-info.json`:
    ```json
@@ -328,6 +347,9 @@ The grok line was tested (read-only prompt, JSON with token usage works; it prin
 | `agy --mode plan` exits after narrating its first steps | Don't use it for reviews. |
 | `agy -p` with no `--mode` still creates and edits files | Never point an Antigravity review at the user's real folder. Use a copy. |
 | `agy` can't find the project when `--add-dir` is passed | Pass the working folder as an `--add-dir` too. |
+| A worker reports files as missing, or reviews nothing | Seen in SyncAgent: `agy` rejects relative paths, and its file search skips `.gitignore`d files. Give every file by absolute path in the brief. |
+| A worker writes a confident report on a PDF or `.docx` | It never opened it. Mark non-text files in the brief and give it extracted text instead. |
+| Error text in stderr names the wrong cause | Seen in SyncAgent: a quota refusal showed up as an unrelated plugin warning on the last stderr line. Read the CLI's structured result (`--output-format json`: `status`, error fields, `denied_actions`) before classifying a failure. |
 | Long prompt breaks on quoting | Keep the prompt to one line pointing at the brief file. |
 | Cursor edit run reports "shell rejected" | Expected in headless mode. Claude runs the tests. |
 | `agy -p` returns `"status":"SUCCESS"` with an empty `response`, changes nothing, and exits 0 | Seen in a real run. It tried a shell command and headless mode auto-denied it; the JSON has `denied_actions` and the `.output` says `no output produced`. Never trust `SUCCESS` alone: check that `response` is non-empty, `denied_actions` is absent, and `git status` shows edits. Fix by telling it in the brief that it cannot run shell commands (never offer "run the tests if you can"). Don't use `--dangerously-skip-permissions` unless the user asks. |
