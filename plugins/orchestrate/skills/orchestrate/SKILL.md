@@ -179,6 +179,13 @@ Quota, login, crash or timeout: first diff what it already changed (it may have 
 4. List what Opus did itself and roughly how much of the Claude pool the run used.
 5. List decisions made: advice adopted, advice rejected, and any routing surprise (a model that was weak or strong at a task). Include pools that went dry (with reset time), handoffs between workers, and any `NEEDS INPUT` questions.
 6. Show the final flow diagram.
+7. **Report page.** Write `run-info.json` in the run folder (before/after usage for every pool as % **remaining**, `dry` pools, and `decisions`, taken from the ledger), then run `python3 "<skill dir>/dashboard.py" "<run dir>" --info "<run dir>/run-info.json" --out "<run dir>/report.html"` and tell the user where the file is. It is one self-contained HTML page: usage before and after, flow, workers table with cost, decisions. Format of `run-info.json`:
+   ```json
+   {"title": "...", "goal": "...",
+    "pools": [{"name": "Antigravity: Claude + GPT", "window": "5-hour", "before": 100, "after": 95, "resets": "in 4h"}],
+    "dry": [{"pool": "Cursor GPT-6.3", "until": "Dec 23"}],
+    "decisions": ["one line per routing choice and why"]}
+   ```
 
 ## Race and split
 
@@ -342,5 +349,6 @@ The grok line was tested (read-only prompt, JSON with token usage works; it prin
 
 - `usage.ps1` / `usage.sh` print Antigravity and Cursor (via grok) usage as % remaining. Claude's usage comes from `get_usage`.
 - `report.ps1` / `report.py` sum tokens and wall time from worker JSON results, and estimate API-equivalent cost from the price table.
+- `dashboard.py` writes the one-file HTML report page (needs python3 on any OS).
 - `prices.json` is a template of USD-per-million-token rates, all `null`. Users copy it to `~/.orchestrate/prices.json` and fill it in.
 - `doctor.py` checks that git, python and each worker CLI are installed, before any quota is spent: `python3 "<skill dir>/doctor.py"`.

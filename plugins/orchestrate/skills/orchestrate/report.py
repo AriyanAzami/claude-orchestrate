@@ -61,11 +61,8 @@ def load(path: Path):
     return None
 
 
-def main() -> int:
-    if len(sys.argv) != 2:
-        print("usage: python3 report.py <run dir>")
-        return 2
-    run = Path(sys.argv[1])
+def collect(run: Path):
+    """Parse every <app>__<model>__<label>.json in a run folder -> (rows, skipped)."""
     rows, skipped = [], []
     for f in sorted(run.glob("*__*__*.json")):
         app, model, label = (f.stem.split("__", 2) + ["", ""])[:3]
@@ -88,7 +85,15 @@ def main() -> int:
             skipped.append(f"{f.name} (unknown usage schema)")
             continue
         rows.append(dict(app=app, model=model, task=label, **r))
+    return rows, skipped
 
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("usage: python3 report.py <run dir>")
+        return 2
+    run = Path(sys.argv[1])
+    rows, skipped = collect(run)
     pf = price_file()
     table = None
     if pf:

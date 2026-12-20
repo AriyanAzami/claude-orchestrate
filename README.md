@@ -9,9 +9,9 @@ You have Claude, and maybe Cursor, Antigravity or Grok with plan limits you neve
 - **Your main chat stays free.** If a task is best done by a Claude model, it runs through another account's Claude quota (for example Antigravity's), so your own session limit isn't what runs out.
 - **Parallel and isolated.** Workers run in separate git worktrees. The conductor reads every diff and runs the tests itself before anything is merged.
 - **Idea rounds.** For from-scratch questions it asks several model families for proposals, compares them, and decides.
-- **Honest report.** Tokens, time, API-equivalent cost estimate, decisions made, which plans went dry.
+- **Honest report.** Tokens, time, API-equivalent cost estimate, decisions made, which plans went dry, as text and as a one-file HTML page you can open in any browser.
 
-> This is a skill (instructions plus small helper scripts), not an app. It has no window or dashboard. Everything happens in your Claude Code chat.
+> This is a skill (instructions plus small helper scripts), not an app. Everything happens in your Claude Code chat. The only visual is the static `report.html` written at the end of a run: it has no live updates or buttons.
 
 ## Is it for you?
 
@@ -106,7 +106,7 @@ Models with no price show as `UNPRICED`. Your copy in `~/.orchestrate/` is never
 
 ## Contributing and tests
 
-Issues and small, focused pull requests are welcome. Run the report test with `python3 tests/test_report.py`.
+Issues and small, focused pull requests are welcome. Run the tests with `python3 tests/test_report.py` and `python3 tests/test_dashboard.py`.
 
 ## License
 

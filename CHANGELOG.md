@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- New one-file HTML report page (`dashboard.py`): usage before and after, flow, workers table with estimated cost, decisions, dry pools. The skill writes `run-info.json` and generates it at the end of a run.
+- Safety block: the reply to the conductor is exempt from the "no AI mentions" rule (a worker stopped to ask about it).
+- Gotcha: Cursor can refuse one model with a usage-limit error while the plan shows room.
+
 ## 0.1.0
 
 First public release.
