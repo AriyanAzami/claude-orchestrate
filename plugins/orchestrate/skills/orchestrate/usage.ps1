@@ -21,11 +21,12 @@ if ($parsed) { $parsed | ForEach-Object { "{0,-22} {1,-28} {2,-5} remaining, res
 else { "UNKNOWN: agy usage failed or its format changed. Do not spend against this pool without asking." }
 
 ""
-"== Cursor pool (via grok usage; same cursor.com login, shared by cursor-agent AND grok) =="
+"== Cursor plan (via grok usage; same cursor.com login, shared by cursor-agent AND grok) =="
 $g = Read-Pool { & "$env:USERPROFILE\.grok\bin\grok.exe" usage }
 $m = $g | Select-String -Pattern 'Monthly limit:\s*(\d+)%' | Select-Object -First 1
 if ($m) {
   $used = [int]$m.Matches[0].Groups[1].Value
   $reset = ($g | Select-String -Pattern 'Next reset:\s*(.+)' | Select-Object -First 1).Matches[0].Groups[1].Value
   "Monthly                      {0}% remaining ({1}% used), resets {2}" -f (100 - $used), $used, $reset
+  "Third-party models (GPT, Claude, Gemini, ...)  UNKNOWN: not shown by any command, and can be empty while the plan shows room."
 } else { "UNKNOWN: grok usage failed or its format changed. Do not spend against this pool without asking." }

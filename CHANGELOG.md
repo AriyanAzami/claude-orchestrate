@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+From a real project run in which six coding launches on Cursor and Antigravity produced no usable code:
+
+- Cursor is now two pools: its own models (Grok, Composer) and third-party models. No command reports the second one, so the scripts print it as `UNKNOWN` and the skill reads it from the Cursor billing page in a signed-in browser. One refusal marks all third-party models dry.
+- Routing is decided per task, with no default model for any kind of work: describe the task, shortlist candidates from the live lists, weigh fit, room, readability of the limit and results so far, pick the shape (one, split, race, council), and re-decide between waves.
+- New `pools.py`: one quota-free command that prints each pool's remaining limit with the models it offers now. Antigravity's two limits are shown as separate pools.
+- Worker commands save stderr to `.err.txt` next to each result, so a refused worker leaves a reason.
+- Worktrees belong on an SSD, limited by free space, and are removed after merge.
+
 ## 0.3.0
 
 Ported from SyncAgent 3.0:

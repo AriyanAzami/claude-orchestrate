@@ -14,7 +14,7 @@ fi
 if [ -n "$table" ]; then echo "$table"; else echo "UNKNOWN: agy usage failed or its format changed. Do not spend against this pool without asking."; fi
 
 echo
-echo "== Cursor pool (via grok usage; same cursor.com login, shared by cursor-agent AND grok) =="
+echo "== Cursor plan (via grok usage; same cursor.com login, shared by cursor-agent AND grok) =="
 GROK=$(command -v grok || echo "$HOME/.grok/bin/grok")
 g=$("$GROK" usage 2>/dev/null | tr -d '\r'); grc=${PIPESTATUS[0]}
 used=""
@@ -24,6 +24,7 @@ fi
 if [ -n "$used" ]; then
   reset=$(printf '%s\n' "$g" | sed -n 's/.*Next reset: *\(.*\)/\1/p' | head -1)
   printf 'Monthly                      %s%% remaining (%s%% used), resets %s\n' "$((100 - used))" "$used" "$reset"
+  echo "Third-party models (GPT, Claude, Gemini, ...)  UNKNOWN: not shown by any command, and can be empty while the plan shows room."
 else
   echo "UNKNOWN: grok usage failed or its format changed. Do not spend against this pool without asking."
 fi

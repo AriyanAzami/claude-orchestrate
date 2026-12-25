@@ -86,7 +86,7 @@ Models with no price show as `UNPRICED`. Your copy in `~/.orchestrate/` is never
 - **Your code goes to third-party tools.** Briefs and files are sent to whichever vendors you route to. Use `~/.orchestrate/rules.md` to restrict that.
 - **Costs are estimates.** API-equivalent cost is not your subscription bill, and your plans may charge nothing extra.
 - **Things change.** Model ids and CLI flags drift. The skill re-reads the live lists each run, but a vendor can still break something. Run `doctor.py` and report problems as issues.
-- **Cursor's usage has no official command.** The skill reads it through `grok usage`, which shares the same login. Confirm it against your cursor.com dashboard once. A single Cursor model can also refuse with a usage-limit error while the plan still shows room.
+- **Cursor's usage has no official command.** The skill reads it through `grok usage`, which shares the same login. Confirm it against your cursor.com dashboard once. That number does not show third-party models (GPT, Claude, Gemini) separately: they can refuse with a usage-limit error while the plan still shows room, so the skill reads them from your Cursor billing page when Claude has a signed-in browser, and otherwise treats them as `UNKNOWN`.
 - **Claude's own usage** is readable only in the Claude desktop app. In a plain terminal the skill asks you for it or skips it.
 - **macOS and Linux:** the bash and Python scripts were ported from the Windows ones and only tested in Git Bash on Windows. If something differs on your machine, please open an issue.
 - Headless Cursor and Grok workers cannot run shell commands, so the conductor runs the tests.
