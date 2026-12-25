@@ -123,7 +123,7 @@ def build(agy_models, agy_usage, cur_models, cur_usage, everything=False):
          [m for m in agy if m[0].startswith("gemini")]),
         ("Antigravity: other-models limit", "; ".join(left["other"]) or unknown,
          [m for m in agy if not m[0].startswith("gemini")]),
-        ("Cursor: own models", f"{plan} for the whole plan" if plan else unknown,
+        ("Cursor: own models", f"{plan}, but this can lag: 'Grok Models' on cursor.com/dashboard/billing decides (it shows how much is used)" if plan else unknown,
          [m for m in cur if is_cursor_own(m[0])]),
         ("Cursor: third-party models", "UNKNOWN from the command line. Read 'Other Models' on cursor.com/dashboard/billing (it shows how much is used)",
          [m for m in cur if not is_cursor_own(m[0])]),

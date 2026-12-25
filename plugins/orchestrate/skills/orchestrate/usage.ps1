@@ -21,7 +21,7 @@ if ($parsed) { $parsed | ForEach-Object { "{0,-22} {1,-28} {2,-5} remaining, res
 else { "UNKNOWN: agy usage failed or its format changed. Do not spend against this pool without asking." }
 
 ""
-"== Cursor plan (via grok usage; same cursor.com login, shared by cursor-agent AND grok) =="
+"== Cursor plan (via grok usage; same cursor.com login, shared by cursor-agent AND grok; can lag cursor.com/dashboard/billing) =="
 $g = Read-Pool { & "$env:USERPROFILE\.grok\bin\grok.exe" usage }
 $m = $g | Select-String -Pattern 'Monthly limit:\s*(\d+)%' | Select-Object -First 1
 if ($m) {

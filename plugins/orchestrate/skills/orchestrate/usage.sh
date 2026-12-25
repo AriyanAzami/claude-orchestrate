@@ -14,7 +14,7 @@ fi
 if [ -n "$table" ]; then echo "$table"; else echo "UNKNOWN: agy usage failed or its format changed. Do not spend against this pool without asking."; fi
 
 echo
-echo "== Cursor plan (via grok usage; same cursor.com login, shared by cursor-agent AND grok) =="
+echo "== Cursor plan (via grok usage; same cursor.com login, shared by cursor-agent AND grok; can lag cursor.com/dashboard/billing) =="
 GROK=$(command -v grok || echo "$HOME/.grok/bin/grok")
 g=$("$GROK" usage 2>/dev/null | tr -d '\r'); grc=${PIPESTATUS[0]}
 used=""

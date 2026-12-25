@@ -22,6 +22,7 @@ checks = {
     "gemini limit and efforts": "Weekly 73% left" in gem and "gemini-4-neon [low/high]" in gem and "claude" not in gem,
     "other limit": "Five Hour 0% left" in other and "claude-opus-5-5 [high]" in other,
     "used converted to left": "Monthly 40% left" in own,
+    "own limit points to the billing page": "can lag" in own and "billing" in own,
     "own models, newest only": "composer-2.5" in own and "grok-4.7 [high]" in own and "4.6" not in own,
     "third-party is unknown": "left:   UNKNOWN" in third and "40%" not in third,
     "newest of each line": "claude-opus-5-6 [high]" in third and "claude-4.6-opus" not in third and "glm-5p3" in third and "glm-5.2" not in third,

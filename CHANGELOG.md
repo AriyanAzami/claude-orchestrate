@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+From a run in which the workers barely touched their limits and the conductor used most of its own:
+
+- New "Build, review, fix" loop for risky jobs: a builder, a reviewer from another model family, findings checked before they go back to the builder, at most 2 rounds. Several can run in parallel.
+- New "Keep the conductor cheap" rules: one project per chat, small jobs grouped in one brief, short worker reports, tests that print failures only.
+- Both Cursor limits are read from the billing page. The command line can lag behind it.
+- Project commit rules are read before committing.
+- `SKILL.md` is shorter: the commands for each OS, the gotchas and the final report moved to files that are read only when needed.
+
 ## 0.4.0
 
 From a real project run in which six coding launches on Cursor and Antigravity produced no usable code:
